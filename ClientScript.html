@@ -308,12 +308,57 @@
         var sel = el('select', {});
         sel.appendChild(el('option', { value: '' }, [document.createTextNode('— pilih —')]));
         (f.options || []).forEach(function (opt) {
-          var o = el('option', { value: opt }, [document.createTextNode(opt)]);
-          if (existing === opt) o.selected = true;
-          sel.appendChild(o);
+          sel.appendChild(el('option', { value: opt }, [document.createTextNode(opt)]));
         });
+        var selOther = null;
+        if (f.allowOther) {
+          sel.appendChild(el('option', { value: '__other__' }, [document.createTextNode('Lainnya (isi sendiri)')]));
+          selOther = el('input', { type: 'text', class: 'other-input', placeholder: 'Ketik nilai baru' });
+          selOther.style.display = 'none';
+        }
+        var knownOpt = (f.options || []).indexOf(existing) !== -1;
+        if (existing && !knownOpt && f.allowOther) {
+          sel.value = '__other__';
+          selOther.style.display = '';
+          selOther.value = existing;
+        } else if (existing) {
+          sel.value = existing;
+        }
+        if (selOther) {
+          sel.addEventListener('change', function () { selOther.style.display = sel.value === '__other__' ? '' : 'none'; });
+        }
         wrap.appendChild(sel);
-        inputs[f.key] = { getValue: function () { return sel.value; } };
+        if (selOther) wrap.appendChild(selOther);
+        inputs[f.key] = { getValue: function () {
+          if (sel.value === '__other__') return selOther.value.trim();
+          return sel.value;
+        } };
+
+      } else if (f.type === 'multiselect') {
+        var existingList = existing ? String(existing).split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+        var msBox = el('div', { class: 'multiselect-box' });
+        var msChecks = [];
+        (f.options || []).forEach(function (opt) {
+          var cb = el('input', { type: 'checkbox', value: opt });
+          if (existingList.indexOf(opt) !== -1) cb.checked = true;
+          msChecks.push({ opt: opt, cb: cb });
+          msBox.appendChild(el('label', { class: 'ms-row' }, [cb, document.createTextNode(' ' + opt)]));
+        });
+        wrap.appendChild(msBox);
+        var msOther = null;
+        if (f.allowOther) {
+          var msExtra = existingList.filter(function (v) { return (f.options || []).indexOf(v) === -1; });
+          msOther = el('input', { type: 'text', class: 'other-input', placeholder: 'Tambahan lain (pisahkan dengan koma)' });
+          if (msExtra.length) msOther.value = msExtra.join(', ');
+          wrap.appendChild(msOther);
+        }
+        inputs[f.key] = { getValue: function () {
+          var vals = msChecks.filter(function (c) { return c.cb.checked; }).map(function (c) { return c.opt; });
+          if (msOther && msOther.value.trim()) {
+            msOther.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (v) { vals.push(v); });
+          }
+          return vals.join(' , ');
+        } };
 
       } else if (f.type === 'textarea') {
         var ta = el('textarea', {});

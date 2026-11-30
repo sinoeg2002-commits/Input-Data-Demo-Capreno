@@ -28,8 +28,12 @@ function normalizeHeader_(s) {
  *   key: stable internal name used everywhere in the app/payloads
  *   label: Indonesian label shown in the UI
  *   section: which screen/group this field belongs to (see SECTIONS below)
- *   type: 'text' | 'textarea' | 'number' | 'score' (1-4) | 'date' | 'select' | 'photo' | 'coords'
- *   options: for type 'select'
+ *   type: 'text' | 'textarea' | 'number' | 'score' (1-4) | 'date' | 'select' | 'multiselect' | 'photo' | 'coords'
+ *   options: for type 'select'/'multiselect'
+ *   allowOther: for type 'select'/'multiselect' — adds a free-text "Lainnya" fallback for
+ *               values not in the list, matching the original Google Form's "allow other
+ *               values" behavior. 'multiselect' values are stored joined with ' , ',
+ *               matching the existing sheet data convention.
  *   headers: list of candidate header strings (normalized match) to find this
  *            column in a given territory's "Demo" sheet. The FIRST entry is
  *            used as the header text when a brand-new column must ever be
@@ -49,9 +53,14 @@ var FIELD_SCHEMA = [
   { key: 'koordinat', label: 'Koordinat Lokasi Demo', section: 'setup', type: 'coords', headers: ['Koordinat Lokasi Demo'] },
   { key: 'foto_gulma_sulit', label: 'Foto Gulma yang Sulit Dikendalikan', section: 'setup', type: 'photo',
     headers: ['Foto Gulma yang sulit dikendalikan'] },
-  { key: 'gulma_sulit', label: 'Gulma Utama yang Sulit Dikendalikan', section: 'setup', type: 'text',
+  { key: 'gulma_sulit', label: 'Gulma Utama yang Sulit Dikendalikan', section: 'setup', type: 'multiselect',
+    options: ['Elesuine indica / lulangan', 'Cyperus rotundus / tekian', 'Cynodon dactylon / grinting',
+      'Rottboellia exaltata / branjangan', 'Euphorbia heterophylla'],
+    allowOther: true,
     headers: ['Gulma utama yang sulit dikendalikan di area ini adalah (jika tidak ada di daftar, ketikkan nama gulma baru dan klik + )'] },
-  { key: 'olah_tanah', label: 'Jenis Olah Tanah', section: 'setup', type: 'text',
+  { key: 'olah_tanah', label: 'Jenis Olah Tanah', section: 'setup', type: 'select',
+    options: ['Olah tanah sempurna (menggunakan traktor)', 'Tanpa olah tanah (menggunakan herbisida non selektif untuk land clearing)'],
+    allowOther: true,
     headers: ['Jenis olah tanah di lahan demo (jika tidak ada di daftar, ketikkan jenis olah tanah baru dan klik + )'] },
   { key: 'pola_tanam', label: 'Pola Tanam', section: 'setup', type: 'text',
     headers: ['Pola tanam di area lahan demo (jika tidak ada di daftar, ketikkan pola tanam baru dan klik + )'] },
